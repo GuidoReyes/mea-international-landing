@@ -9,6 +9,7 @@ import { sendTemplateMessage } from "./whatsapp-send";
 import { sendTwilioWhatsApp } from "./twilio-send";
 import { detectIntent, notifyAdvisorIfNeeded } from "./advisor-notify";
 import { maskPhone } from "./log-sanitize";
+import { truncarTexto } from "./text-utils";
 
 interface Message {
   role: "user" | "assistant";
@@ -145,7 +146,7 @@ export async function responderMensaje(telefono: string, mensaje: string): Promi
         if (asesorPhone) {
           const template = process.env.WHATSAPP_TEMPLATE_ESCALACION ?? "escalacion_asesor";
           // Meta rechaza parámetros con saltos de línea o demasiado largos
-          const motivoParam = motivo.replace(/\s+/g, " ").trim().slice(0, 300) || "sin motivo";
+          const motivoParam = truncarTexto(motivo.replace(/\s+/g, " ").trim(), 300) || "sin motivo";
           sendTemplateMessage(asesorPhone, template, [`+${telefono}`, motivoParam])
             .then((sent) => {
               if (!sent.success) {

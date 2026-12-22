@@ -3,6 +3,7 @@ import { sendTwilioWhatsApp } from "../lib/twilio-send";
 import { log } from "../lib/logger";
 import { isValidClientId, isValidTenantId } from "../lib/ms-graph-validation";
 import { stripControlChars } from "../lib/log-sanitize";
+import { truncarTexto } from "../lib/text-utils";
 
 const MAX_LOGGED_ERROR_LENGTH = 500;
 
@@ -114,7 +115,7 @@ export async function sendTransactionalEmail(to: string, subject: string, html: 
 
 // --- 34.1: Alerta WhatsApp al admin cuando llega un nuevo lead ---
 export async function notifyAdminNewLead(telefono: string, primerMensaje: string): Promise<void> {
-  const preview = primerMensaje.slice(0, 100);
+  const preview = truncarTexto(primerMensaje, 100);
 
   // Canal 1: Meta WhatsApp (número de negocio → admin)
   const adminWa = process.env.ADMIN_WA_NUMBER;

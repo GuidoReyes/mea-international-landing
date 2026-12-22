@@ -15,6 +15,7 @@ import { isAdvisorPhone, handleAdvisorMessage } from "../lib/advisor-commands";
 import { notifyAdvisorConversacion } from "../lib/advisor-notify";
 import { log } from "../lib/logger";
 import { maskPhone } from "../lib/log-sanitize";
+import { truncarTexto } from "../lib/text-utils";
 
 const router = Router();
 
@@ -241,7 +242,7 @@ router.post("/", rateLimitWhatsApp, requireRawBody, verifyMetaHmac, async (req: 
     // control de la conversación completa, mensaje por mensaje.
     if (respuesta) {
       notifyAdvisorConversacion(
-        `📩 *[+${telefono}]*\n👤 "${mensaje.slice(0, 120)}"\n🤖 "${respuesta.slice(0, 200)}"`
+        `📩 *[+${telefono}]*\n👤 "${truncarTexto(mensaje, 120)}"\n🤖 "${truncarTexto(respuesta, 200)}"`
       ).catch((err) => log("error", `[WhatsApp] ${mask} | Error forwarding al asesor:`, err));
     }
   }

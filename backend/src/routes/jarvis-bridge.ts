@@ -2,6 +2,7 @@ import { Router, Request, Response, NextFunction } from "express";
 import { safeEqual } from "../lib/safe-equal";
 import prisma from "../lib/prisma";
 import { estaModoHumano, tiempoRestanteHandoff } from "../lib/human-handoff";
+import { truncarTexto } from "../lib/text-utils";
 
 // Bridge de SOLO LECTURA para JARVIS (Mac Studio). Autenticación por token
 // interno compartido (JARVIS_BRIDGE_TOKEN) — no es un admin humano, así que
@@ -117,7 +118,7 @@ router.get("/whatsapp/conversations", jarvisAuth, async (req: Request, res: Resp
       // en orden cronológico y truncados: JARVIS resume, no necesita el texto entero
       ultimosMensajes: c.mensajes.reverse().map((m) => ({
         rol: m.rol,
-        contenido: m.contenido.slice(0, 300),
+        contenido: truncarTexto(m.contenido, 300),
         creadoEn: m.creadoEn,
       })),
     })),
